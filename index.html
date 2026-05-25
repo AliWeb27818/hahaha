@@ -17,7 +17,9 @@
 body{
 
     background:#050510;
-    overflow:hidden;
+
+    overflow-x:hidden;
+    overflow-y:auto;
 
     font-family:Consolas, monospace;
     color:#00ff9d;
@@ -26,7 +28,9 @@ body{
     justify-content:center;
     align-items:center;
 
-    height:100vh;
+    min-height:100vh;
+
+    padding:20px;
 
 }
 
@@ -98,23 +102,23 @@ body::before{
     position:relative;
     z-index:10;
 
-    width:90%;
-    max-width:500px;
+    width:100%;
+    max-width:420px;
 
-    padding:40px;
+    padding:30px 22px;
 
-    border:2px solid rgba(0,255,157,0.7);
+    border:2px solid rgba(0,255,157,0.5);
     border-radius:20px;
 
-    background:rgba(10,10,20,0.45);
+    background:rgba(10,10,20,0.30);
 
     box-shadow:
-        0 0 20px rgba(0,255,157,0.5),
-        0 0 50px rgba(0,255,157,0.3);
+        0 0 15px rgba(0,255,157,0.3),
+        0 0 35px rgba(0,255,157,0.2);
 
     text-align:center;
 
-    backdrop-filter:blur(8px);
+    backdrop-filter:blur(4px);
 
 }
 
@@ -131,6 +135,36 @@ h1{
     text-shadow:
         0 0 10px #00ff9d,
         0 0 30px #00ff9d;
+
+    animation: glitch 2s infinite;
+
+}
+
+@keyframes glitch{
+
+    0%{
+        transform:translate(0);
+    }
+
+    20%{
+        transform:translate(-2px,2px);
+    }
+
+    40%{
+        transform:translate(2px,-2px);
+    }
+
+    60%{
+        transform:translate(-1px,1px);
+    }
+
+    80%{
+        transform:translate(1px,-1px);
+    }
+
+    100%{
+        transform:translate(0);
+    }
 
 }
 
@@ -211,16 +245,29 @@ p{
 @media(max-width:600px){
 
     h1{
-        font-size:34px;
+        font-size:28px;
+        line-height:1.3;
     }
 
     p{
-        font-size:14px;
+        font-size:13px;
+        margin-bottom:25px;
     }
 
     .playBtn{
-        font-size:22px;
-        padding:15px 35px;
+
+        font-size:18px;
+
+        padding:14px 28px;
+
+        width:100%;
+
+    }
+
+    .menu{
+
+        padding:25px 18px;
+
     }
 
 }
@@ -245,12 +292,13 @@ p{
 
     <h1>HAHAHAHAHHAHAHA</h1>
 
-    <p> 22.43
+    <p>
+        22.43
     </p>
 
     <!-- tombol play -->
     <a href="#" class="playBtn" onclick="checkPassword()">
-        ▶ DON'T ClICK
+        ▶ DON'T CLICK
     </a>
 
     <div class="footer">
@@ -286,10 +334,10 @@ for(let i = 0; i < columns; i++){
 
 function drawMatrix(){
 
-    ctx.fillStyle = "rgba(0,0,0,0.02)";
+    ctx.fillStyle = "rgba(0,0,0,0.01)";
     ctx.fillRect(0,0,canvas.width,canvas.height);
 
-    ctx.fillStyle = "rgba(0,255,157,0.35)";
+    ctx.fillStyle = "rgba(0,255,157,0.18)";
     ctx.font = fontSize + "px Consolas";
 
     for(let i = 0; i < drops.length; i++){
@@ -348,14 +396,14 @@ function checkPassword(){
     // otomatis lowercase
     if(password.toLowerCase() === "evanescia"){
 
+        alert("HAHAHAHAHHAAHAHAHA");
+
         window.location.href = "game.html";
-        alert("HAHAHAHAHHAAHAHAHA")
 
     }else{
 
         alert("ping user.com");
-        alert("AHHAHAHAHHAHHAHAHHA")
-
+        alert("AHHAHAHAHHAHHAHAHHA");
 
     }
 
