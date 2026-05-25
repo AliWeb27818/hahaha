@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Labubu Isolation</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#050510;
+    overflow-x:hidden;
+    overflow-y:auto;
+    font-family:Consolas, monospace;
+    text-align:center;
+    color:#00ff9d;
+}
+
+/* =========================
+   VIDEO BACKGROUND
+========================= */
+
+#bgVideo{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    z-index:-5;
+
+}
+
+/* overlay */
+
+body::before{
+
+    content:"";
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,0.45);
+
+    z-index:-4;
+
+}
+
+h1{
+    margin-top:15px;
+    font-size:40px;
+    text-shadow:0 0 10px #00ff9d;
+}
+
+h3{
+    margin:10px 0;
+    color:#00ffaa;
+}
+
+canvas{
+    margin-top:10px;
+    border:3px solid #00ff9d;
+
+    /* TRANSPARAN */
+    background:rgba(0,0,0,0.18);
+
+    backdrop-filter:blur(2px);
+
+    box-shadow:
+        0 0 15px #00ff9d,
+        0 0 40px #00ff9d;
+
+    border-radius:10px;
+
+    width:95%;
+    max-width:1000px;
+    height:auto;
+
+    cursor:pointer;
+}
+
+#scoreText{
+    margin-top:15px;
+    margin-bottom:100px;
+    font-size:30px;
+    color:#00ff9d;
+    text-shadow:0 0 10px #00ff9d;
+}
+
+/* =========================
+   JUMP BUTTON
+========================= */
+
+#mobileControls{
+
+    position:fixed;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:999;
+
+}
+
+#jumpBtn{
+
+    padding:18px 40px;
+    font-size:24px;
+    border:none;
+    border-radius:15px;
+
+    background:#00ff9d;
+    color:black;
+    font-weight:bold;
+
+    box-shadow:
+        0 0 10px #00ff9d,
+        0 0 30px #00ff9d;
+
+    cursor:pointer;
+
+    transition:0.2s;
+
+    user-select:none;
+}
+
+#jumpBtn:hover{
+
+    transform:scale(1.05);
+
+}
+
+#jumpBtn:active{
+
+    transform:scale(0.9);
+
+    box-shadow:
+        0 0 5px #00ff9d,
+        0 0 15px #00ff9d;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- VIDEO BACKGROUND -->
+<video autoplay muted loop playsinline id="bgVideo">
+
+    <source src="yaouguang.mp4" type="video/mp4">
+
+</video>
+
+<h1>⚡ Labubu Isolation ⚡</h1>
+<h3></h3>
+
+<canvas id="gameCanvas" width="1000" height="350"></canvas>
+
+<div id="mobileControls">
+    <button id="jumpBtn">
+        ⬆ JUMP
+    </button>
+</div>
+
+<h2 id="scoreText">SCORE : 0</h2>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreText = document.getElementById("scoreText");
+
+
+// =====================================
+// AUDIO
+// =====================================
+
+const bgMusic = new Audio("bgmusic.mp3");
+bgMusic.loop = true;
+bgMusic.volume = 1;
+
+const jumpSound = new Audio("jump.wav");
+jumpSound.volume = 0.2;
+
+const virusSound = new Audio("virus.wav");
+virusSound.volume = 0.2;
+
+const gameOverSound = new Audio("gameover.wav");
+gameOverSound.volume = 0.2;
+
+const passSound = new Audio("pass.wav");
+passSound.volume = 0.2;
+
+const playerVoice = new Audio("player.wav");
+playerVoice.volume = 0.2;
+
+const obstacleVoice = new Audio("obstacle.wav");
+obstacleVoice.volume = 0.2;
+
+
+// =====================================
+// FOTO CUSTOM
+// =====================================
+
+const playerImg = new Image();
+playerImg.src = "player.png";
+
+const obstacleImg = new Image();
+obstacleImg.src = "virus.png";
+
+
+// =====================================
+// PLAYER
+// =====================================
+
+let player = {
+    x:100,
+    y:220,
+    w:80,
+    h:80,
+    dy:0,
+    jumping:false
+};
+
+let gravity = 0.7;
+
+
+// =====================================
+// OBSTACLE
+// =====================================
+
+let obstacle = {
+    x:1100,
+    y:240,
+    w:60,
+    h:60,
+    speed:5
+};
+
+
+// =====================================
+// GAME STATE
+// =====================================
+
+let score = 0;
+let gameOver = false;
+let alreadyPassed = false;
+
+
+// =====================================
+// PARTICLES
+// =====================================
+
+let particles = [];
+
+function createParticles(){
+
+    for(let i=0;i<3;i++){
+
+        particles.push({
+
+            x: player.x + player.w/2,
+            y: player.y + player.h,
+
+            radius: Math.random()*4,
+
+            dx:(Math.random()-0.5)*4,
+            dy:Math.random()*3,
+
+            alpha:1
+
+        });
+
+    }
+
+}
+
+function drawParticles(){
+
+    for(let i=0;i<particles.length;i++){
+
+        let p = particles[i];
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.radius,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+        `rgba(0,255,157,${p.alpha})`;
+
+        ctx.fill();
+
+        p.x += p.dx;
+        p.y += p.dy;
+
+        p.alpha -= 0.03;
+
+        if(p.alpha <= 0){
+
+            particles.splice(i,1);
+            i--;
+
+        }
+
+    }
+
+}
+
+
+// =====================================
+// BACKGROUND GRID
+// =====================================
+
+function drawGrid(){
+
+    ctx.strokeStyle =
+    "rgba(0,255,157,0.08)";
+
+    for(let x=0;x<canvas.width;x+=40){
+
+        ctx.beginPath();
+
+        ctx.moveTo(x,0);
+        ctx.lineTo(x,canvas.height);
+
+        ctx.stroke();
+
+    }
+
+    for(let y=0;y<canvas.height;y+=40){
+
+        ctx.beginPath();
+
+        ctx.moveTo(0,y);
+        ctx.lineTo(canvas.width,y);
+
+        ctx.stroke();
+
+    }
+
+}
+
+
+// =====================================
+// MATRIX EFFECT
+// =====================================
+
+let matrixChars = [];
+
+for(let i=0;i<50;i++){
+
+    matrixChars.push({
+
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+
+        speed:1+Math.random()*2,
+
+        text:Math.random()>0.5?"0":"1"
+
+    });
+
+}
+
+function drawMatrix(){
+
+    ctx.fillStyle =
+    "rgba(0,255,100,0.5)";
+
+    ctx.font = "16px Consolas";
+
+    matrixChars.forEach(m=>{
+
+        ctx.fillText(m.text,m.x,m.y);
+
+        m.y += m.speed;
+
+        if(m.y > canvas.height){
+
+            m.y = -20;
+            m.x = Math.random()*canvas.width;
+
+        }
+
+    });
+
+}
+
+
+// =====================================
+// DRAW GAME
+// =====================================
+
+function draw(){
+
+    if(gameOver) return;
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    /* transparan biar video kelihatan */
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    drawGrid();
+    drawMatrix();
+
+    // lantai neon
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = "#00ff9d";
+
+    ctx.fillStyle = "#00ff9d";
+
+    ctx.fillRect(
+        0,
+        300,
+        canvas.width,
+        4
+    );
+
+    // physics player
+    if(player.jumping){
+
+        player.dy += gravity;
+        player.y += player.dy;
+
+        createParticles();
+
+        if(player.y >= 220){
+
+            player.y = 220;
+            player.jumping = false;
+
+        }
+
+    }
+
+    // player
+    ctx.shadowBlur = 30;
+    ctx.shadowColor = "#00ffee";
+
+    if(playerImg.complete){
+
+        ctx.drawImage(
+            playerImg,
+            player.x,
+            player.y,
+            player.w,
+            player.h
+        );
+
+    }else{
+
+        ctx.fillStyle = "#00ffee";
+
+        ctx.fillRect(
+            player.x,
+            player.y,
+            player.w,
+            player.h
+        );
+
+    }
+
+    // obstacle movement
+    obstacle.x -= obstacle.speed;
+
+    // berhasil lewat
+    if(
+        obstacle.x + obstacle.w < player.x &&
+        !alreadyPassed
+    ){
+
+        alreadyPassed = true;
+
+        passSound.currentTime = 0;
+        passSound.play();
+
+        playerVoice.currentTime = 0;
+        playerVoice.play();
+
+    }
+
+    // obstacle reset
+    if(obstacle.x < -obstacle.w){
+
+        alreadyPassed = false;
+
+        obstacle.x =
+        canvas.width + Math.random()*500;
+
+        obstacleVoice.currentTime = 0;
+        obstacleVoice.play();
+
+        virusSound.currentTime = 0;
+        virusSound.play();
+
+        score++;
+
+        scoreText.innerHTML =
+        "SCORE : " + score;
+
+        if(obstacle.speed < 9){
+            obstacle.speed += 0.15;
+        }
+
+    }
+
+    // obstacle draw
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = "#ff0040";
+
+    if(obstacleImg.complete){
+
+        ctx.drawImage(
+            obstacleImg,
+            obstacle.x,
+            obstacle.y,
+            obstacle.w,
+            obstacle.h
+        );
+
+    }else{
+
+        ctx.fillStyle = "#ff0040";
+
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.w,
+            obstacle.h
+        );
+
+    }
+
+    // collision
+    if(
+
+        player.x + 15 < obstacle.x + obstacle.w &&
+        player.x + player.w - 15 > obstacle.x &&
+
+        player.y + 15 < obstacle.y + obstacle.h &&
+        player.y + player.h - 15 > obstacle.y
+
+    ){
+
+        gameOver = true;
+
+        gameOverSound.play();
+        bgMusic.pause();
+
+        setTimeout(()=>{
+
+            alert(
+                "LABUBU POINT : " + score
+            );
+
+            location.reload();
+
+        },100);
+
+    }
+
+    drawParticles();
+
+    requestAnimationFrame(draw);
+
+}
+
+
+// =====================================
+// JUMP FUNCTION
+// =====================================
+
+function jump(){
+
+    bgMusic.play();
+
+    if(!player.jumping){
+
+        jumpSound.currentTime = 0;
+        jumpSound.play();
+
+        player.jumping = true;
+
+        player.dy = -17;
+
+    }
+
+}
+
+
+// =====================================
+// KEYBOARD CONTROL
+// =====================================
+
+window.addEventListener("keydown",(e)=>{
+
+    if(e.code === "Space"){
+
+        jump();
+
+    }
+
+});
+
+
+// =====================================
+// BUTTON CONTROL
+// =====================================
+
+const jumpBtn =
+document.getElementById("jumpBtn");
+
+jumpBtn.addEventListener(
+    "touchstart",
+    (e)=>{
+
+        e.preventDefault();
+        jump();
+
+});
+
+jumpBtn.addEventListener(
+    "click",
+    ()=>{
+
+        jump();
+
+});
+
+// klik canvas juga bisa
+canvas.addEventListener("click",()=>{
+
+    jump();
+
+});
+
+
+// =====================================
+// START
+// =====================================
+
+playerImg.onload = ()=>{
+
+    draw();
+
+}
+
+setTimeout(()=>{
+
+    if(!gameOver){
+
+        draw();
+
+    }
+
+},500);
+
+</script>
+
+</body>
+</html>

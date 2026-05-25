@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Labubu Isolation</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    background:#050510;
+    overflow:hidden;
+
+    font-family:Consolas, monospace;
+    color:#00ff9d;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    height:100vh;
+
+}
+
+/* =========================
+   VIDEO BACKGROUND
+========================= */
+
+#bgVideo{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    z-index:-3;
+
+}
+
+/* =========================
+   MATRIX CANVAS
+========================= */
+
+#matrixCanvas{
+
+    position:fixed;
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    z-index:-2;
+
+}
+
+/* =========================
+   OVERLAY
+========================= */
+
+body::before{
+
+    content:"";
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,0.25);
+
+    z-index:-1;
+
+}
+
+/* =========================
+   MENU BOX
+========================= */
+
+.menu{
+
+    position:relative;
+    z-index:10;
+
+    width:90%;
+    max-width:500px;
+
+    padding:40px;
+
+    border:2px solid rgba(0,255,157,0.7);
+    border-radius:20px;
+
+    background:rgba(10,10,20,0.45);
+
+    box-shadow:
+        0 0 20px rgba(0,255,157,0.5),
+        0 0 50px rgba(0,255,157,0.3);
+
+    text-align:center;
+
+    backdrop-filter:blur(8px);
+
+}
+
+/* =========================
+   TITLE
+========================= */
+
+h1{
+
+    font-size:50px;
+
+    margin-bottom:15px;
+
+    text-shadow:
+        0 0 10px #00ff9d,
+        0 0 30px #00ff9d;
+
+}
+
+p{
+
+    color:#00ffaa;
+
+    margin-bottom:30px;
+
+    line-height:1.6;
+
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.playBtn{
+
+    display:inline-block;
+
+    padding:18px 45px;
+
+    font-size:28px;
+    font-weight:bold;
+
+    text-decoration:none;
+
+    border-radius:15px;
+
+    background:#00ff9d;
+    color:#000;
+
+    box-shadow:
+        0 0 15px #00ff9d,
+        0 0 40px #00ff9d;
+
+    transition:0.2s;
+
+    cursor:pointer;
+
+}
+
+.playBtn:hover{
+
+    transform:scale(1.08);
+
+    box-shadow:
+        0 0 20px #00ff9d,
+        0 0 60px #00ff9d;
+
+}
+
+.playBtn:active{
+
+    transform:scale(0.95);
+
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer{
+
+    margin-top:30px;
+
+    font-size:14px;
+
+    color:rgba(0,255,157,0.6);
+
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:600px){
+
+    h1{
+        font-size:34px;
+    }
+
+    p{
+        font-size:14px;
+    }
+
+    .playBtn{
+        font-size:22px;
+        padding:15px 35px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- VIDEO BACKGROUND -->
+<video autoplay muted loop playsinline id="bgVideo">
+
+    <source src="background.mp4" type="video/mp4">
+
+</video>
+
+<!-- MATRIX EFFECT -->
+<canvas id="matrixCanvas"></canvas>
+
+<!-- MENU -->
+<div class="menu">
+
+    <h1>HAHAHAHAHHAHAHA</h1>
+
+    <p> 22.43
+    </p>
+
+    <!-- tombol play -->
+    <a href="#" class="playBtn" onclick="checkPassword()">
+        ▶ DON'T ClICK
+    </a>
+
+    <div class="footer">
+        Created By Mr xxxxxx
+    </div>
+
+</div>
+
+<script>
+
+// =========================
+// MATRIX EFFECT
+// =========================
+
+const canvas = document.getElementById("matrixCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const chars = "01";
+const fontSize = 18;
+
+const columns = canvas.width / fontSize;
+
+const drops = [];
+
+for(let i = 0; i < columns; i++){
+
+    drops[i] = 1;
+
+}
+
+function drawMatrix(){
+
+    ctx.fillStyle = "rgba(0,0,0,0.02)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "rgba(0,255,157,0.35)";
+    ctx.font = fontSize + "px Consolas";
+
+    for(let i = 0; i < drops.length; i++){
+
+        const text =
+        chars[Math.floor(Math.random()*chars.length)];
+
+        ctx.fillText(
+            text,
+            i * fontSize,
+            drops[i] * fontSize
+        );
+
+        if(
+            drops[i] * fontSize > canvas.height &&
+            Math.random() > 0.975
+        ){
+
+            drops[i] = 0;
+
+        }
+
+        drops[i]++;
+
+    }
+
+}
+
+setInterval(drawMatrix,35);
+
+window.addEventListener("resize",()=>{
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+});
+
+
+// =========================
+// PASSWORD SYSTEM
+// =========================
+
+function checkPassword(){
+
+    const password = prompt(
+        "Siapa Perempuan Rubah Berambut Pink dan Suka Baca Manga:"
+    );
+
+    // kalau cancel
+    if(password === null){
+
+        return;
+
+    }
+
+    // otomatis lowercase
+    if(password.toLowerCase() === "evanescia"){
+
+        window.location.href = "game.html";
+        alert("HAHAHAHAHHAAHAHAHA")
+
+    }else{
+
+        alert("ping user.com");
+        alert("AHHAHAHAHHAHHAHAHHA")
+
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
